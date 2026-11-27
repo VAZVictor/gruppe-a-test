@@ -3,33 +3,58 @@ package at.htl.lostfound.boundary;
 import at.htl.lostfound.model.ClaimRequest;
 import at.htl.lostfound.model.FoundItem;
 import at.htl.lostfound.service.FoundItemService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;
+import java.net.URI;
 
-// TODO (Aufgabe 4): @Path("/items"), @Produces + @Consumes(MediaType.APPLICATION_JSON),
-// privates Feld FoundItemService + Konstruktor-Injection
+@Path("/items")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@ApplicationScoped
 public class FoundItemResource {
 
-    // TODO: @GET, Parameter mit @QueryParam("category")
-    public List<FoundItem> list(String category) {
-        throw new UnsupportedOperationException("TODO: service.list(...)");
+    private final FoundItemService service;
+
+    @Inject
+    public FoundItemResource(FoundItemService service) {
+        this.service = service;
     }
 
-    // TODO: @GET @Path("/{id}"), Parameter mit @PathParam("id")
-    public FoundItem get(long id) {
-        throw new UnsupportedOperationException("TODO: service.get(...)");
+    @GET
+    public List<FoundItem> list(@QueryParam("category") String category) {
+        return service.list(category);
     }
 
-    // TODO: @POST, @Valid am Body!
-    // Antwort: 201 + Location-Header "/items/{id}" + gespeichertes Item als Body
-    // -> Response.created(URI.create(...)).entity(...).build()
-    public Response create(FoundItem item) {
-        throw new UnsupportedOperationException("TODO: service.create(...)");
+    @GET
+    @Path("/{id}")
+    public FoundItem get(@PathParam("id") long id) {
+        return service.get(id);
     }
 
-    // TODO: @POST @Path("/{id}/claim"), @PathParam("id"), @Valid am Body!
-    public FoundItem claim(long id, ClaimRequest request) {
-        throw new UnsupportedOperationException("TODO: service.claim(...)");
+    @POST
+    public Response create(@Valid FoundItem item) {
+        FoundItem created = service.create(item);
+        return Response.created(URI.create("/items/" + created.id()))
+                .entity(created)
+                .build();
     }
+
+    @POST
+    @Path("/{id}/claim")
+    public FoundItem claim(@PathParam("id") long id, @Valid ClaimRequest request) {
+        return service.claim(id, request.owner());
+    }
+
 }

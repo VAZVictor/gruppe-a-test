@@ -1,5 +1,6 @@
 package at.htl.lostfound.model;
 
-// TODO (Aufgabe 2): owner mit @NotBlank validieren
-public record ClaimRequest(String owner) {
+import jakarta.validation.constraints.NotBlank;
+
+public record ClaimRequest(@NotBlank String owner) {
 }

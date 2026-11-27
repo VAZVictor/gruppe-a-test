@@ -1,13 +1,15 @@
 package at.htl.lostfound.dao;
 
 import at.htl.lostfound.model.FoundItem;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Produces;
 
-// TODO (Aufgabe 2): @ApplicationScoped auf die Klasse,
-// @Produces @ApplicationScoped auf die Methode.
-// Das ist die einzige Klasse, die die DAO-Implementierung kennen darf!
+@ApplicationScoped
 public class DaoProducer {
 
+    @Produces
+    @ApplicationScoped
     Dao<FoundItem> foundItemDao() {
-        throw new UnsupportedOperationException("TODO: new InMemoryDao<>() zurückgeben");
+        return new InMemoryDao<>();
     }
 }
